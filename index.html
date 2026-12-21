@@ -204,8 +204,8 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 </style>
 <section class="view" id="v-lesson"><div class="wrap">
   <div class="chips" id="chipsL"></div>
-  <button class="cta vbtn" id="vidBtn">▶️ Watch the video lesson <span id="vidLen"></span></button>
-  <p class="small mut" style="margin:6px 0 14px">Bruno teaches the chapter in a short video with examples. <a href="#" id="vidAlt">Animated version</a> · the written notes below are for later.</p>
+  <button class="cta vbtn" id="vidBtn">💬 Start the lesson with Bruno</button>
+  <p class="small mut" style="margin:6px 0 14px">Bruno explains one small thing at a time and asks you a quick question after each one. The written notes below are for later.</p>
   <div id="les1">
   <span class="tag">A1.1 · Chapter 1 · Lesson 1</span>
   <h2 style="margin-top:8px">Das Alphabet und die Aussprache</h2>
@@ -431,6 +431,23 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 .rcard button{min-height:44px}.rcard button:disabled{opacity:.45;filter:grayscale(.5)}.rcard .row{gap:8px;flex-wrap:wrap}
 </style>
 <style>
+#lc{display:none;position:fixed;inset:0;z-index:41;background:var(--bg);flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}#lc.on{display:flex}
+.lcchat{flex:1;overflow-y:auto;padding:8px 14px 16px;max-width:680px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.lcm{display:flex;gap:8px;align-items:flex-end;animation:vin .25s ease-out}.lcm .mascot{width:40px;height:40px;flex:none}
+.lcb{background:var(--card);border:2px solid var(--line);border-radius:18px 18px 18px 6px;padding:10px 14px;font-size:17px;line-height:1.45;max-width:86%}
+.lcb b{font-weight:800}.lcb .de{display:block;font-size:20px;font-weight:800;margin-top:2px}.lcb .en{display:block;color:var(--mut);font-size:15px}
+.lcb .hear{border:0;background:none;padding:0 4px;font-size:18px;min-height:0;vertical-align:middle;cursor:pointer}
+.lcb table{border-collapse:collapse;margin-top:6px;font-size:16px}.lcb td{padding:3px 10px 3px 0;border-bottom:1px solid var(--line)}.lcb tr{cursor:pointer}
+.lcme{align-self:flex-end;background:var(--cta);color:var(--ctaink);border-radius:18px 18px 6px 18px;padding:9px 14px;font-weight:700;max-width:80%;animation:vin .2s}
+.lcme.bad{background:var(--red);color:#fff}
+.lcq{border-color:var(--cta)}.lcok{border-color:var(--ok)}.lcno{border-color:var(--red)}
+.lcdots span{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mut);margin:0 2px;animation:dot 1s infinite}.lcdots span:nth-child(2){animation-delay:.15s}.lcdots span:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,60%,100%{opacity:.3}30%{opacity:1}}
+.lcact{padding:10px 14px 14px;max-width:680px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);background:var(--bg)}
+.lcact button{min-height:50px;font-size:17px}.lcopts{display:flex;flex-direction:column;gap:8px}.lcopts button{text-align:left;padding:10px 16px;font-weight:700}
+.lcmistake{font-size:16px}.lcmistake s{color:var(--red)}.lcmistake .ok{color:var(--ok);font-weight:800}
+</style>
+<style>
 .acct label{display:block;margin:10px 0 4px}.acct input{width:100%;font-size:17px;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}
 .acct .row{margin-top:12px}#acMsg:empty{display:none}
 .syncdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok);margin-right:6px}
@@ -514,6 +531,11 @@ body.ins header,body.ins .view,body.ins footer{display:none!important}
 .shake{animation:shake .35s}.pop{animation:pp .3s}
 .res{text-align:center;padding-top:30px}.res .big{font-size:56px}
 </style>
+<div id="lc" role="dialog" aria-modal="true" aria-label="Lesson with Bruno">
+ <div class="vtop"><button id="lcX" aria-label="Close lesson">✕</button><div class="bar"><i id="lcBar"></i></div><span id="lcCnt"></span></div>
+ <div class="lcchat" id="lcChat" aria-live="polite"></div>
+ <div class="lcact" id="lcAct"></div>
+</div>
 <div id="mv" role="dialog" aria-modal="true" aria-label="Video lesson">
  <div class="vtop"><button id="mvX" aria-label="Close video">✕</button><b id="mvT" style="flex:1;font-size:16px"></b></div>
  <div class="mvbox"><video id="mvV" playsinline controls preload="metadata"></video></div>
@@ -1691,12 +1713,12 @@ const QZ2=[
 ['Which sentence is WRONG?',['Ich bin heiße Anna.','Ich heiße Anna.','Mein Name ist Anna.'],0,'heißen already means "to be called" — never add bin.']];
 const CH={
  1:{title:'Alphabet & pronunciation',sp:()=>shuffle(SP.slice(0,12)).slice(0,6).concat(shuffle(SP.slice(12)).slice(0,4)),nouns:()=>NOUNS,lq:LQ,qz:QZ,
-    path:[['learn','▶️','Watch: the German sounds','Video lesson with examples, explained out loud','+15 XP'],['speak','🎤','Speaking drill','Say each word and sentence until it\u2019s right','+10 XP each'],['cards','🃏','Article flashcards','der, die or das? Spaced repetition','+3 XP each'],['listen','👂','Listening','Hear a word, pick what you heard','+5 XP each'],['spell','🔤','Spelling dictation','Hear letters, type the word','+10 XP each'],['write','✍️','Writing task','Write a short text · get feedback','+20 XP'],['test','⚔️','Lesson 1 test','12 questions · 80% first try to pass','+50 XP pass']]},
+    path:[['learn','💬','Lesson: the German sounds','Learn with Bruno, step by step, with quick questions','+15 XP'],['speak','🎤','Speaking drill','Say each word and sentence until it\u2019s right','+10 XP each'],['cards','🃏','Article flashcards','der, die or das? Spaced repetition','+3 XP each'],['listen','👂','Listening','Hear a word, pick what you heard','+5 XP each'],['spell','🔤','Spelling dictation','Hear letters, type the word','+10 XP each'],['write','✍️','Writing task','Write a short text · get feedback','+20 XP'],['test','⚔️','Lesson 1 test','12 questions · 80% first try to pass','+50 XP pass']]},
  2:{title:'Hallo! Wer bist du?',sp:()=>shuffle(SP2).slice(0,10),nouns:()=>NOUNS2,lq:LQ2,qz:QZ2,
-    path:[['learn','▶️','Watch: pronouns, sein, word order','Video lesson with examples, explained out loud','+15 XP'],['speak','🎤','Speaking drill','Introduce yourself out loud','+10 XP each'],['cards','🃏','Article flashcards','New nouns: Name, Sprache, Stadt…','+3 XP each'],['listen','👂','Listening','Hear a sentence, pick what you heard','+5 XP each'],['build','🧩','Sentence builder','Tap the words in the right order — verb in position 2!','+8 XP each'],['write','✍️','Writing task','Write a short text · get feedback','+20 XP'],['test','⚔️','Chapter 2 test','12 questions · 80% first try to pass','+50 XP pass']]}
+    path:[['learn','💬','Lesson: pronouns, sein, word order','Learn with Bruno, step by step, with quick questions','+15 XP'],['speak','🎤','Speaking drill','Introduce yourself out loud','+10 XP each'],['cards','🃏','Article flashcards','New nouns: Name, Sprache, Stadt…','+3 XP each'],['listen','👂','Listening','Hear a sentence, pick what you heard','+5 XP each'],['build','🧩','Sentence builder','Tap the words in the right order — verb in position 2!','+8 XP each'],['write','✍️','Writing task','Write a short text · get feedback','+20 XP'],['test','⚔️','Chapter 2 test','12 questions · 80% first try to pass','+50 XP pass']]}
 };
 CH[2].bd=BD2;
-const genPath=(n,d)=>[['learn','▶️','Watch: '+d.t,'Video lesson with examples, explained out loud','+15 XP'],['speak','🎤','Speaking drill','Say each sentence until it\u2019s right','+10 XP each'],['cards','🃏','Article flashcards','New nouns with der, die, das','+3 XP each'],['listen','👂','Listening','Hear a sentence, pick what you heard','+5 XP each'],['build','🧩','Sentence builder','Tap the words in the right order','+8 XP each'],['write','✍️','Writing task','Write a short text · get feedback','+20 XP'],['test','⚔️','Chapter '+n+' test',d.q.length+' questions · 80% first try to pass','+50 XP pass']];
+const genPath=(n,d)=>[['learn','💬','Lesson: '+d.t,'Learn with Bruno, step by step, with quick questions','+15 XP'],['speak','🎤','Speaking drill','Say each sentence until it\u2019s right','+10 XP each'],['cards','🃏','Article flashcards','New nouns with der, die, das','+3 XP each'],['listen','👂','Listening','Hear a sentence, pick what you heard','+5 XP each'],['build','🧩','Sentence builder','Tap the words in the right order','+8 XP each'],['write','✍️','Writing task','Write a short text · get feedback','+20 XP'],['test','⚔️','Chapter '+n+' test',d.q.length+' questions · 80% first try to pass','+50 XP pass']];
 for(const k in (window.DQ_CH||{})){const d=DQ_CH[k],n=+k;if(!d||!d.q)continue;
   CH[n]={title:d.t,data:d,sp:()=>shuffle(d.sp).slice(0,8),nouns:()=>d.v.map(([art,noun,pl,en])=>({k:art+' '+noun,art,noun,pl,en})),lq:d.lq,bd:d.bd,qz:d.q.map(([q,o,why])=>[q,o,0,why]),path:genPath(n,d)}}
 let MAXCH=1;while(CH[MAXCH+1])MAXCH++;let VC=1;
@@ -1770,7 +1792,7 @@ function flyXP(n,from){if(!n)return;const[x,y]=center(from);const t=$('sXp').get
   const dx=(t.left||x)-x+10,dy=(t.top||0)-y+10;
   try{f.animate([{transform:'translate(0,0) scale(.6)',opacity:0},{transform:'translate(0,-40px) scale(1.3)',opacity:1,offset:.25},{transform:'translate('+dx+'px,'+dy+'px) scale(.7)',opacity:.2}],{duration:1000,easing:'cubic-bezier(.4,0,.6,1)'}).onfinish=()=>{f.remove();const e=$('sXp');e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}}catch(e){f.remove()}}
 const CQ=[];let celeOn=false;
-function celebrate(em,title,sub){CQ.push([em,title,sub]);if($('ses').classList.contains('on')&&!document.querySelector('#sBody .res'))return;flushCele()}
+function celebrate(em,title,sub){CQ.push([em,title,sub]);if($('ses').classList.contains('on')&&!document.querySelector('#sBody .res'))return;if(typeof LC!=='undefined'&&LC&&!document.getElementById('lcGo'))return;flushCele()}
 function flushCele(){if(!celeOn&&CQ.length){celeOn=true;setTimeout(nextCele,$('ses').classList.contains('on')?1400:300)}}
 function nextCele(){const c=CQ.shift();if(!c){celeOn=false;return}celeOn=true;
   const dim=document.createElement('div');dim.className='dim';const d=document.createElement('div');d.className='cele';d.setAttribute('role','dialog');d.setAttribute('aria-label',c[1]);
@@ -1927,6 +1949,7 @@ function wireSpeak(target,judge){
     },err=>{$('micBtn').classList.remove('rec');$('heard').textContent=micMsg(err)});
   };
 }
+function listenOnce(){return new Promise(res=>{try{speechSynthesis.cancel()}catch(e){}try{if(AC&&AC.state==='running')AC.suspend()}catch(e){}startMic(()=>{},t=>res(String(t||'').trim()),err=>{toast(micMsg(err));res('')})})}
 function stopMic(){try{if(recog)recog.stop();else if(dict)dict.stop().catch(()=>{})}catch(e){}}
 const ONES=['null','eins','zwei','drei','vier','fünf','sechs','sieben','acht','neun','zehn','elf','zwölf','dreizehn','vierzehn','fünfzehn','sechzehn','siebzehn','achtzehn','neunzehn'],TENS=['','','zwanzig','dreißig','vierzig','fünfzig','sechzig','siebzig','achtzig','neunzig'];
 const numDe=n=>{n=+n;if(n<20)return ONES[n];if(n<100)return (n%10?(n%10===1?'ein':ONES[n%10])+'und':'')+TENS[Math.floor(n/10)];return String(n)};
@@ -2030,10 +2053,83 @@ function openVideo(n){const sc=vScenes(n);if(!sc){location.hash='lesson';return}
   $('vCap').textContent='Tap ▶ to start. Turn your sound on 🔊';vBtn()}
 $('vPlay').onclick=()=>{fx.tap();V&&V.playing?vPause():vPlay()};$('vPrev').onclick=()=>vJump(-1);$('vNext').onclick=()=>vJump(1);$('vX').onclick=vClose;
 $('vSpd').onclick=()=>{VS=VS>=1.2?.8:VS>=1?1.2:1;$('vSpd').textContent=VS+'×';try{localStorage.setItem('dqVS',VS)}catch(e){}};
-$('vMas').onclick=()=>wiggle($('vMas'));$('vidAlt').onclick=e=>{e.preventDefault();openVideo(VC)};
-$('vidBtn').onclick=()=>{fx.tap();openMovie(VC)};
+$('vMas').onclick=()=>wiggle($('vMas'));
+$('vidBtn').onclick=()=>{fx.tap();openChat(VC)};
 try{speechSynthesis.addEventListener('voiceschanged',pickEn)}catch(e){}
 
+
+/* ---------- chat lesson with Bruno ---------- */
+let LC=null;
+const lcMd=t=>esc(String(t||'')).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+const lcSents=t=>String(t||'').split(/(?<=[.!?])\s+(?=[A-ZÄÖÜ„"(*])/).filter(x=>x.trim());
+function lcChunks(t){const ss=lcSents(t),out=[];let cur='';for(const x of ss){if(cur&&(cur+' '+x).length>170){out.push(cur);cur=x}else cur=cur?cur+' '+x:x}if(cur)out.push(cur);return out}
+function lcScript(n){const d=n<=2?(window.DQ_V||{})[n]:CH[n].data;if(!d)return null;const st=[];
+  const qz=(CH[n].qz||[]).slice();let qi=0;
+  st.push({t:'say',h:'Hallo! 👋 <b>Kapitel '+n+': '+esc(d.t)+'</b>'});
+  lcChunks(d.i).forEach(c=>st.push({t:'say',h:lcMd(c)}));
+  st.push({t:'say',h:'I explain one small thing at a time, then I ask you a quick question. Bereit? 😊'});
+  d.s.forEach((x,si)=>{const ex=(x[2]||[]).slice(0,2),tbl=x[3]&&x[3].length?x[3]:null;
+    lcChunks(x[1]).forEach((c,i)=>st.push({t:'say',h:(i===0?'<b>'+esc(x[0])+'</b><br>':'')+lcMd(c)}));
+    if(tbl)st.push({t:'tbl',rows:tbl});
+    ex.forEach(e=>st.push({t:'ex',de:e[0],en:e[1]}));
+    // a question after every section
+    let q=null;
+    if(tbl&&tbl[0][0]===''&&tbl.length>3){const rows=tbl.slice(1).filter(r=>r[1]);const r=rows[Math.floor(Math.random()*rows.length)];
+      const ans=String(r[1]).replace(/\*\*/g,'').split('/')[0].trim();const pool=[...new Set(rows.map(z=>String(z[1]).replace(/\*\*/g,'').split('/')[0].trim()).filter(z=>z&&z!==ans))];
+      if(pool.length>=2){const who=String(r[0]).replace(/\*\*/g,'').split('/')[0].trim();q={q:'Fill in: <b>'+esc(who)+' ___</b> ('+esc(String(tbl[0][1]).replace(/\*\*/g,''))+')',o:[ans].concat(shuffle(pool).slice(0,2)),why:who+' '+ans+'.',say:who+' '+ans}}}
+    if(!q&&qi<qz.length){const z=qz[qi++];q={q:esc(z[0]),o:z[1].slice(),c:z[2],why:z[3]}}
+    if(!q&&ex.length){const others=[];d.s.forEach(y=>(y[2]||[]).forEach(e=>{if(e!==ex[0])others.push(e[1])}));if(others.length>=2)q={q:'What does <b>„'+esc(ex[0][0])+'“</b> mean?',o:[ex[0][1]].concat(shuffle(others).slice(0,2)),why:ex[0][0]+' = '+ex[0][1]+'.',say:ex[0][0]}}
+    if(q){if(q.c==null)q.c=0;st.push({t:'q',...q,src:'Lesson '+n})}
+    if(si%2===1&&ex.length)st.push({t:'speak',de:ex[0][0],en:ex[0][1]});
+  });
+  (d.m||[]).slice(0,3).forEach((m,i)=>st.push({t:'mis',w:m[0],r:m[1],why:m[2],first:i===0}));
+  while(qi<qz.length&&qi<4+d.s.length){const z=qz[qi++];st.push({t:'q',q:esc(z[0]),o:z[1].slice(),c:z[2],why:z[3],src:'Lesson '+n})}
+  st.push({t:'end'});return st}
+function lcBubble(h,cls){const m=document.createElement('div');m.className='lcm';m.innerHTML='<div class="mascot">'+mascotSVG('talk')+'</div><div class="lcb '+(cls||'')+'">'+h+'</div>';$('lcChat').appendChild(m);lcScroll();return m}
+function lcMe(t,bad){const m=document.createElement('div');m.className='lcme'+(bad?' bad':'');m.textContent=t;$('lcChat').appendChild(m);lcScroll()}
+function lcScroll(){const c=$('lcChat');setTimeout(()=>{c.scrollTop=c.scrollHeight},30)}
+function lcTyping(){const m=document.createElement('div');m.className='lcm';m.innerHTML='<div class="mascot">'+mascotSVG('idle')+'</div><div class="lcb lcdots"><span></span><span></span><span></span></div>';$('lcChat').appendChild(m);lcScroll();return m}
+function lcBar(){$('lcBar').style.width=Math.round(LC.i/LC.st.length*100)+'%';$('lcCnt').textContent=LC.ok+' ✓'}
+function lcNext(){if(!LC)return;const tok=LC.tok;const ty=lcTyping();$('lcAct').innerHTML='';
+  setTimeout(()=>{if(!LC||tok!==LC.tok)return;ty.remove();lcShow(LC.st[LC.i])},LC.i===0?300:520)}
+function lcGo(btn){LC.i++;lcBar();lcNext()}
+function lcCont(label){$('lcAct').innerHTML='<button class="cta" id="lcC">'+(label||'Weiter →')+'</button>';$('lcC').onclick=()=>{fx.tap();lcGo()}}
+function lcShow(s){lcBar();
+  if(s.t==='say'){lcBubble(s.h);lcCont()}
+  else if(s.t==='tbl'){const conj=s.rows[0][0]==='';const b=lcBubble('<table>'+s.rows.map((r,j)=>'<tr data-say="'+esc(r.map(c=>String(c).replace(/\*\*/g,'')).join(' ').split('/')[0])+'">'+r.map(c=>j===0?'<td class="small mut">'+lcMd(c)+'</td>':'<td>'+lcMd(c)+'</td>').join('')+'</tr>').join('')+'</table><span class="small mut">Tap a row to hear it 🔊</span>');
+    b.querySelector('table').onclick=e=>{const tr=e.target.closest('tr');if(tr&&tr.dataset.say)say(tr.dataset.say,SPD)};lcCont()}
+  else if(s.t==='ex'){lcBubble('<span class="small mut">Example</span><span class="de">'+esc(s.de)+' <button class="hear" aria-label="Hear it again">🔊</button></span><span class="en">'+esc(s.en)+'</span>').querySelector('.hear').onclick=()=>say(s.de,SPD);say(s.de,SPD);lcCont()}
+  else if(s.t==='q'){lcBubble('<span class="small mut">Quick question</span><br>'+s.q,'lcq');const order=shuffle(s.o.map((t,i)=>i));
+    $('lcAct').innerHTML='<div class="lcopts">'+order.map(i=>'<button data-o="'+i+'">'+esc(s.o[i])+'</button>').join('')+'</div>';
+    $('lcAct').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const i=+b.dataset.o,good=i===s.c;lcMe(s.o[i],!good);$('lcAct').innerHTML='';
+      if(good){LC.ok++;fx.ok&&fx.ok();addXP(2,'lesson',true);setTimeout(()=>{lcBubble('✅ <b>'+shuffle(['Richtig!','Genau!','Super!','Sehr gut!'])[0]+'</b> '+lcMd(s.why||''),'lcok');if(s.say)say(s.say,SPD);lcCont()},350)}
+      else{LC.bad++;fx.bad();try{logMistake(s.q.replace(/<[^>]+>/g,''),s.o[i],s.o[s.c],s.why||'',s.src)}catch(e){}
+        setTimeout(()=>{lcBubble('❌ Not quite. The answer is <b>'+esc(s.o[s.c])+'</b>.<br>'+lcMd(s.why||''),'lcno');if(s.say)say(s.say,SPD);LC.st.splice(Math.min(LC.st.length-1,LC.i+4),0,Object.assign({},s,{again:1}));lcCont('Got it →')},350)}})}
+  else if(s.t==='speak'){lcBubble('🎤 Your turn! Say this out loud:<span class="de">'+esc(s.de)+'</span><span class="en">'+esc(s.en)+'</span>');say(s.de,SPD);
+    $('lcAct').innerHTML=(micAvailable()?'<button class="cta" id="lcMic">🎤 Say it</button>':'')+'<div class="row" style="gap:8px;flex-wrap:nowrap"><input id="lcKb" lang="de" autocomplete="off" placeholder="or use the keyboard 🎤" style="flex:1;min-width:0;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)"><button id="lcKbGo">Check</button></div><div class="row" style="gap:8px"><button id="lcHear" style="flex:1">🔊 Hear again</button><button id="lcSkip" style="flex:1">Skip</button></div>';
+    $('lcHear').onclick=()=>say(s.de,SPD*.85);$('lcSkip').onclick=()=>{lcMe('Skipped');lcGo()};
+    const judge=heard=>{const r=compare(s.de,heard);lcMe('🗣️ '+heard,!r.pass);
+      if(r.pass){addXP(3,'speaking',true);fx.ok&&fx.ok();lcBubble('✅ <b>Sehr gut!</b> That was clear.','lcok');lcCont()}
+      else lcBubble('Almost! Listen again and try once more.<div class="words">'+wordsHTML(r)+'</div>','lcno')};
+    $('lcKbGo').onclick=()=>{const v=$('lcKb').value.trim();if(v){$('lcKb').value='';judge(v)}};$('lcKb').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('lcKbGo').click()}};
+    if($('lcMic'))$('lcMic').onclick=async()=>{$('lcMic').disabled=true;$('lcMic').textContent='🎙️ Listening…';let heard='';
+      try{heard=await listenOnce()}catch(e){heard=''}
+      if(!$('lcMic'))return;$('lcMic').disabled=false;$('lcMic').textContent='🎤 Say it';
+      if(!heard){toast('I did not hear anything. Try again, type, or tap Skip.');return}
+      judge(heard)}}
+  else if(s.t==='mis'){lcBubble((s.first?'⚠️ <b>Careful, common mistakes:</b><br>':'')+'<span class="lcmistake"><s>'+esc(s.w)+'</s><br>✓ <span class="ok">'+esc(s.r)+'</span><br><span class="small mut">'+lcMd(s.why)+'</span></span>');lcCont()}
+  else if(s.t==='end'){const tot=LC.ok+LC.bad,pct=tot?Math.round(LC.ok/tot*100):100;
+    const m=lcBubble('🎉 <b>Super gemacht!</b> You finished the lesson.<br>'+LC.ok+' of '+tot+' questions right on the first try'+(tot?' ('+pct+'%)':'')+'.<br>Now practise it: speaking, flashcards and the chapter test.');m.querySelector('.mascot').innerHTML=mascotSVG('happy');
+    S.vids=Object.assign({},S.vids||{});if(!S.vids[LC.n]){S.vids[LC.n]=1;addXP(15,'lesson finished',true);toast('+15 XP · lesson finished',true)}try{mission('g')}catch(e){}save();
+    $('lcAct').innerHTML='<button class="cta" id="lcGo">🎯 Start practice</button><button id="lcNotes">📖 Read the notes</button>';
+    $('lcGo').onclick=()=>{lcClose();location.hash='train';setTimeout(()=>{const b=document.querySelector('#path [data-p="speak"]');if(b)b.click()},150)};
+    $('lcNotes').onclick=()=>{lcClose();location.hash='lesson'};
+    setTimeout(()=>{try{celebrate('💬','Lesson done!','Kapitel '+(LC?LC.n:'')+' — now practise it.')}catch(e){}},50)}
+}
+function openChat(n){const st=lcScript(n);if(!st){location.hash='lesson';return}LC={n,st,i:0,ok:0,bad:0,tok:1};window.__lc=LC;
+  $('lcChat').innerHTML='';$('lc').classList.add('on');document.body.classList.add('ins');scrollTo(0,0);lcNext()}
+function lcClose(){if(LC)LC.tok++;LC=null;try{speechSynthesis.cancel()}catch(e){}$('lc').classList.remove('on');document.body.classList.remove('ins');try{renderPath();renderHud()}catch(e){}try{flushCele()}catch(e){}}
+$('lcX').onclick=lcClose;
 /* ---------- real video lessons (MP4 per chapter) ---------- */
 let MVN=0;
 function openMovie(n){MVN=n;const v=$('mvV');$('mvT').textContent='Kapitel '+n+' · '+CH[n].title;
@@ -2424,7 +2520,7 @@ function finish(){
 }
 function startPath(p){
   const C=CH[VC],P=pkey(p);
-  if(p==='learn'){const t=today();if(S.path.date!==t)S.path={date:t,done:[]};if(!S.path.done.includes(P))S.path.done.push(P);save();openMovie(VC);return}
+  if(p==='learn'){const t=today();if(S.path.date!==t)S.path={date:t,done:[]};if(!S.path.done.includes(P))S.path.done.push(P);save();openChat(VC);return}
   if(p==='speak')openSession('speak',C.sp(),{path:P});
   if(p==='cards')openSession('cards',shuffle(dueCards()),{path:P});
   if(p==='listen')openSession('listen',shuffle(C.lq).slice(0,8).map(w=>({w,t:w[Math.floor(Math.random()*3)]})),{path:P});
